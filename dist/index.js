@@ -248,11 +248,16 @@ function buildUrl(config, state) {
     const sortValue = state.sorts.map((s) => `${s.field}:${s.direction}`).join(",");
     params.append("sort", sortValue);
   }
-  if (state.pagination.page !== void 0) {
-    params.append("page", String(state.pagination.page));
-  }
-  if (state.pagination.perPage !== void 0) {
-    params.append("per_page", String(state.pagination.perPage));
+  if (state.pagination) {
+    if (state.pagination.type === "paginate") {
+      if (state.pagination.page !== void 0) {
+        params.append("page", String(state.pagination.page));
+      }
+    } else if (state.pagination.type === "cursor") {
+      if (state.pagination.cursor !== void 0 && state.pagination.cursor !== null) {
+        params.append("cursor", state.pagination.cursor);
+      }
+    }
   }
   const queryString = params.toString();
   return queryString ? `${baseUrl}${path}?${queryString}` : `${baseUrl}${path}`;
@@ -359,7 +364,7 @@ function createInitialState(resource) {
     resource,
     filters: [],
     sorts: [],
-    pagination: {},
+    pagination: null,
     headers: {},
     fetchOptions: {}
   };
@@ -369,7 +374,7 @@ function cloneState(state) {
     ...state,
     filters: [...state.filters],
     sorts: [...state.sorts],
-    pagination: { ...state.pagination },
+    pagination: state.pagination ? { ...state.pagination } : null,
     headers: { ...state.headers },
     fetchOptions: { ...state.fetchOptions }
   };
@@ -570,19 +575,33 @@ var QueryGateBuilder = class _QueryGateBuilder {
     return new _QueryGateBuilder(this.config, newState);
   }
   /**
-   * Set pagination page
+   * Set standard pagination (Laravel paginate())
+   * @param page - Page number (optional)
    */
-  page(page) {
+  paginate(page) {
     const newState = cloneState(this.state);
-    newState.pagination.page = page;
+    const paginationState = {
+      type: "paginate"
+    };
+    if (page !== void 0) {
+      paginationState.page = page;
+    }
+    newState.pagination = paginationState;
     return new _QueryGateBuilder(this.config, newState);
   }
   /**
-   * Set items per page
+   * Set cursor pagination (Laravel cursorPaginate())
+   * @param cursor - Cursor string (optional, null for first page)
    */
-  perPage(perPage) {
+  cursor(cursor) {
     const newState = cloneState(this.state);
-    newState.pagination.perPage = perPage;
+    const paginationState = {
+      type: "cursor"
+    };
+    if (cursor !== void 0) {
+      paginationState.cursor = cursor;
+    }
+    newState.pagination = paginationState;
     return new _QueryGateBuilder(this.config, newState);
   }
   /**

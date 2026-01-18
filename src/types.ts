@@ -66,6 +66,68 @@ export interface RequestConfig {
 }
 
 /**
+ * Pagination type
+ */
+export type PaginationType = 'paginate' | 'cursor'
+
+/**
+ * Paginate pagination state (Laravel paginate())
+ */
+export interface PaginatePaginationState {
+  type: 'paginate'
+  page?: number
+}
+
+/**
+ * Cursor pagination state (Laravel cursorPaginate())
+ */
+export interface CursorPaginationState {
+  type: 'cursor'
+  cursor?: string | null
+}
+
+/**
+ * Union of pagination states
+ */
+export type PaginationState = PaginatePaginationState | CursorPaginationState | null
+
+/**
+ * Laravel paginate response shape
+ */
+export interface PaginateResponse<T> {
+  current_page: number
+  data: T[]
+  first_page_url: string
+  from: number | null
+  last_page: number
+  last_page_url: string
+  links: Array<{
+    url: string | null
+    label: string
+    active: boolean
+  }>
+  next_page_url: string | null
+  path: string
+  per_page: number
+  prev_page_url: string | null
+  to: number | null
+  total: number
+}
+
+/**
+ * Laravel cursor paginate response shape
+ */
+export interface CursorPaginateResponse<T> {
+  data: T[]
+  path: string
+  per_page: number
+  next_cursor: string | null
+  next_page_url: string | null
+  prev_cursor: string | null
+  prev_page_url: string | null
+}
+
+/**
  * Internal request state
  */
 export interface RequestState {
@@ -73,10 +135,7 @@ export interface RequestState {
   id?: string | number
   filters: FilterDefinition[]
   sorts: SortDefinition[]
-  pagination: {
-    page?: number
-    perPage?: number
-  }
+  pagination: PaginationState
   version?: string
   action?: string
   headers: Record<string, string>

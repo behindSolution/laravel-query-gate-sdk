@@ -21,6 +21,13 @@ export type {
   RequestConfig,
   RequestState,
   QueryGateConfig,
+  // Pagination types
+  PaginationType,
+  PaginatePaginationState,
+  CursorPaginationState,
+  PaginationState,
+  PaginateResponse,
+  CursorPaginateResponse,
 } from './types'
 
 // Errors

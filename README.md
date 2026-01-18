@@ -221,8 +221,6 @@ const posts = await queryGate<PostContract>('posts')
   .filter('status', 'eq', 'published')
   .filter('author_id', 'eq', 1)
   .sort('created_at', 'desc')
-  .page(1)
-  .perPage(10)
   .get()
 ```
 
@@ -358,11 +356,56 @@ queryGate<PostContract>('posts')
 
 ### Pagination
 
+The SDK supports both Laravel pagination methods. The backend controls items per page.
+
+#### Standard Pagination (Laravel `paginate()`)
+
 ```typescript
-queryGate<PostContract>('posts')
-  .page(2)
-  .perPage(25)
-  .get()
+import type { PaginateResponse } from 'laravel-query-gate-sdk'
+
+// First page
+const posts = await queryGate<PostContract>('posts')
+  .paginate()
+  .get() as PaginateResponse<Post>
+
+// Specific page
+const page2 = await queryGate<PostContract>('posts')
+  .paginate(2)
+  .get() as PaginateResponse<Post>
+
+// Response includes: current_page, data, first_page_url, last_page, total, etc.
+console.log(posts.data)         // Post[]
+console.log(posts.current_page) // 1
+console.log(posts.last_page)    // 10
+console.log(posts.total)        // 100
+```
+
+#### Cursor Pagination (Laravel `cursorPaginate()`)
+
+```typescript
+import type { CursorPaginateResponse } from 'laravel-query-gate-sdk'
+
+// First page
+const posts = await queryGate<PostContract>('posts')
+  .cursor()
+  .get() as CursorPaginateResponse<Post>
+
+// Next page using cursor from previous response
+const nextPage = await queryGate<PostContract>('posts')
+  .cursor(posts.next_cursor)
+  .get() as CursorPaginateResponse<Post>
+
+// Response includes: data, next_cursor, prev_cursor, next_page_url, prev_page_url
+console.log(posts.data)        // Post[]
+console.log(posts.next_cursor) // "eyJjcmVhdGVkX2F0Ijoi..."
+```
+
+#### No Pagination (Fetch All)
+
+```typescript
+// Without .paginate() or .cursor(), fetches all records
+const allPosts = await queryGate<PostContract>('posts').get()
+// allPosts: Post[]
 ```
 
 ## Versioning
@@ -628,8 +671,8 @@ Create an isolated SDK instance with its own configuration.
 | `.id(id)` | Set resource ID for single resource operations |
 | `.filter(field, operator, value)` | Add a filter |
 | `.sort(field, direction?)` | Add sorting (default: 'asc') |
-| `.page(page)` | Set page number |
-| `.perPage(count)` | Set items per page |
+| `.paginate(page?)` | Use standard pagination (Laravel `paginate()`) |
+| `.cursor(cursor?)` | Use cursor pagination (Laravel `cursorPaginate()`) |
 | `.version(version)` | Set API version header |
 | `.header(key, value)` | Add a single header |
 | `.headers(record)` | Add multiple headers |
@@ -659,6 +702,9 @@ import type {
   SortDirection,
   QueryGateConfig,
   ValidationErrors,
+  // Pagination response types
+  PaginateResponse,
+  CursorPaginateResponse,
 } from 'laravel-query-gate-sdk'
 ```
 

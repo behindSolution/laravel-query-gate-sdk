@@ -6,6 +6,8 @@ import type {
   SortDirection,
   RequestState,
   QueryGateConfig,
+  PaginatePaginationState,
+  CursorPaginationState,
 } from './types'
 
 /**
@@ -32,7 +34,7 @@ function createInitialState(resource: string): RequestState {
     resource,
     filters: [],
     sorts: [],
-    pagination: {},
+    pagination: null,
     headers: {},
     fetchOptions: {},
   }
@@ -46,7 +48,7 @@ function cloneState(state: RequestState): RequestState {
     ...state,
     filters: [...state.filters],
     sorts: [...state.sorts],
-    pagination: { ...state.pagination },
+    pagination: state.pagination ? { ...state.pagination } : null,
     headers: { ...state.headers },
     fetchOptions: { ...state.fetchOptions },
   }
@@ -309,20 +311,34 @@ export class QueryGateBuilder<TContract extends ResourceContract> {
   }
 
   /**
-   * Set pagination page
+   * Set standard pagination (Laravel paginate())
+   * @param page - Page number (optional)
    */
-  page(page: number): QueryGateBuilder<TContract> {
+  paginate(page?: number): QueryGateBuilder<TContract> {
     const newState = cloneState(this.state)
-    newState.pagination.page = page
+    const paginationState: PaginatePaginationState = {
+      type: 'paginate',
+    }
+    if (page !== undefined) {
+      paginationState.page = page
+    }
+    newState.pagination = paginationState
     return new QueryGateBuilder<TContract>(this.config, newState)
   }
 
   /**
-   * Set items per page
+   * Set cursor pagination (Laravel cursorPaginate())
+   * @param cursor - Cursor string (optional, null for first page)
    */
-  perPage(perPage: number): QueryGateBuilder<TContract> {
+  cursor(cursor?: string | null): QueryGateBuilder<TContract> {
     const newState = cloneState(this.state)
-    newState.pagination.perPage = perPage
+    const paginationState: CursorPaginationState = {
+      type: 'cursor',
+    }
+    if (cursor !== undefined) {
+      paginationState.cursor = cursor
+    }
+    newState.pagination = paginationState
     return new QueryGateBuilder<TContract>(this.config, newState)
   }
 

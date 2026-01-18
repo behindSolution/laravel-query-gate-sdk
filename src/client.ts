@@ -41,12 +41,17 @@ export function buildUrl(config: QueryGateConfig, state: RequestState): string {
     params.append('sort', sortValue)
   }
 
-  // Add pagination
-  if (state.pagination.page !== undefined) {
-    params.append('page', String(state.pagination.page))
-  }
-  if (state.pagination.perPage !== undefined) {
-    params.append('per_page', String(state.pagination.perPage))
+  // Add pagination based on type
+  if (state.pagination) {
+    if (state.pagination.type === 'paginate') {
+      if (state.pagination.page !== undefined) {
+        params.append('page', String(state.pagination.page))
+      }
+    } else if (state.pagination.type === 'cursor') {
+      if (state.pagination.cursor !== undefined && state.pagination.cursor !== null) {
+        params.append('cursor', state.pagination.cursor)
+      }
+    }
   }
 
   const queryString = params.toString()

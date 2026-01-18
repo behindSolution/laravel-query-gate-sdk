@@ -49,6 +49,62 @@ interface RequestConfig {
     fetchOptions: RequestInit;
 }
 /**
+ * Pagination type
+ */
+type PaginationType = 'paginate' | 'cursor';
+/**
+ * Paginate pagination state (Laravel paginate())
+ */
+interface PaginatePaginationState {
+    type: 'paginate';
+    page?: number;
+}
+/**
+ * Cursor pagination state (Laravel cursorPaginate())
+ */
+interface CursorPaginationState {
+    type: 'cursor';
+    cursor?: string | null;
+}
+/**
+ * Union of pagination states
+ */
+type PaginationState = PaginatePaginationState | CursorPaginationState | null;
+/**
+ * Laravel paginate response shape
+ */
+interface PaginateResponse<T> {
+    current_page: number;
+    data: T[];
+    first_page_url: string;
+    from: number | null;
+    last_page: number;
+    last_page_url: string;
+    links: Array<{
+        url: string | null;
+        label: string;
+        active: boolean;
+    }>;
+    next_page_url: string | null;
+    path: string;
+    per_page: number;
+    prev_page_url: string | null;
+    to: number | null;
+    total: number;
+}
+/**
+ * Laravel cursor paginate response shape
+ */
+interface CursorPaginateResponse<T> {
+    data: T[];
+    path: string;
+    per_page: number;
+    next_cursor: string | null;
+    next_page_url: string | null;
+    prev_cursor: string | null;
+    prev_page_url: string | null;
+}
+/**
  * Internal request state
  */
 interface RequestState {
@@ -56,10 +112,7 @@ interface RequestState {
     id?: string | number;
     filters: FilterDefinition[];
     sorts: SortDefinition[];
-    pagination: {
-        page?: number;
-        perPage?: number;
-    };
+    pagination: PaginationState;
     version?: string;
     action?: string;
     headers: Record<string, string>;
@@ -199,13 +252,15 @@ declare class QueryGateBuilder<TContract extends ResourceContract> {
      */
     sort(field: string, direction?: SortDirection): QueryGateBuilder<TContract>;
     /**
-     * Set pagination page
+     * Set standard pagination (Laravel paginate())
+     * @param page - Page number (optional)
      */
-    page(page: number): QueryGateBuilder<TContract>;
+    paginate(page?: number): QueryGateBuilder<TContract>;
     /**
-     * Set items per page
+     * Set cursor pagination (Laravel cursorPaginate())
+     * @param cursor - Cursor string (optional, null for first page)
      */
-    perPage(perPage: number): QueryGateBuilder<TContract>;
+    cursor(cursor?: string | null): QueryGateBuilder<TContract>;
     /**
      * Set API version header
      */
@@ -490,4 +545,4 @@ declare function isServerError(error: unknown): error is QueryGateServerError;
  */
 declare function isServiceUnavailableError(error: unknown): error is QueryGateServiceUnavailableError;
 
-export { ActionBuilderNoPayload, ActionBuilderWithPayload, type ActionContract, type FilterDefinition, type FilterOperator, QueryGateBuilder, QueryGateBuilderWithId, type QueryGateConfig, QueryGateCsrfMismatchError, QueryGateError, QueryGateForbiddenError, QueryGateHttpError, QueryGateNetworkError, QueryGateNotFoundError, QueryGateRateLimitError, QueryGateServerError, QueryGateServiceUnavailableError, QueryGateUnauthorizedError, QueryGateValidationError, type RequestConfig, type RequestState, type ResourceContract, type SortDefinition, type SortDirection, type ValidationErrors, configureQueryGate, createQueryGate, getQueryGateConfig, isCsrfMismatchError, isForbiddenError, isHttpError, isNetworkError, isNotFoundError, isQueryGateError, isRateLimitError, isServerError, isServiceUnavailableError, isUnauthorizedError, isValidationError, queryGate, resetQueryGateConfig };
+export { ActionBuilderNoPayload, ActionBuilderWithPayload, type ActionContract, type CursorPaginateResponse, type CursorPaginationState, type FilterDefinition, type FilterOperator, type PaginatePaginationState, type PaginateResponse, type PaginationState, type PaginationType, QueryGateBuilder, QueryGateBuilderWithId, type QueryGateConfig, QueryGateCsrfMismatchError, QueryGateError, QueryGateForbiddenError, QueryGateHttpError, QueryGateNetworkError, QueryGateNotFoundError, QueryGateRateLimitError, QueryGateServerError, QueryGateServiceUnavailableError, QueryGateUnauthorizedError, QueryGateValidationError, type RequestConfig, type RequestState, type ResourceContract, type SortDefinition, type SortDirection, type ValidationErrors, configureQueryGate, createQueryGate, getQueryGateConfig, isCsrfMismatchError, isForbiddenError, isHttpError, isNetworkError, isNotFoundError, isQueryGateError, isRateLimitError, isServerError, isServiceUnavailableError, isUnauthorizedError, isValidationError, queryGate, resetQueryGateConfig };
