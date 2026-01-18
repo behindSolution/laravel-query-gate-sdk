@@ -385,20 +385,26 @@ console.log(posts.total)        // 100
 ```typescript
 import type { CursorPaginateResponse } from 'laravel-query-gate-sdk'
 
-// First page
+// First page (with filters)
 const posts = await queryGate<PostContract>('posts')
+  .filter('status', 'eq', 'published')
+  .sort('created_at', 'desc')
   .cursor()
   .get() as CursorPaginateResponse<Post>
+// URL: /posts?filter[status][eq]=published&sort=created_at:desc
 
-// Next page using cursor from previous response
+// Next page - only cursor is sent (filters are encoded in the cursor)
 const nextPage = await queryGate<PostContract>('posts')
   .cursor(posts.next_cursor)
   .get() as CursorPaginateResponse<Post>
+// URL: /posts?cursor=eyJjcmVhdGVkX2F0Ijoi...
 
 // Response includes: data, next_cursor, prev_cursor, next_page_url, prev_page_url
 console.log(posts.data)        // Post[]
 console.log(posts.next_cursor) // "eyJjcmVhdGVkX2F0Ijoi..."
 ```
+
+> **Note:** When navigating with a cursor, filters and sorts are not sent in the URL because Laravel's cursor already contains all query parameters encoded in base64.
 
 #### No Pagination (Fetch All)
 

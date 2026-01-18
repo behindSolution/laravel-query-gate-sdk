@@ -1,6 +1,6 @@
 {
   "name": "laravel-query-gate-sdk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Contract-driven TypeScript SDK for Laravel Query Gate",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

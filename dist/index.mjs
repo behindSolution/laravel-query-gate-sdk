@@ -185,6 +185,12 @@ function buildUrl(config, state) {
     path += `/${state.action}`;
   }
   const params = new URLSearchParams();
+  const isCursorNavigation = state.pagination?.type === "cursor" && state.pagination.cursor !== void 0 && state.pagination.cursor !== null;
+  if (isCursorNavigation) {
+    params.append("cursor", state.pagination.cursor);
+    const queryString2 = params.toString();
+    return `${baseUrl}${path}?${queryString2}`;
+  }
   for (const filter of state.filters) {
     params.append(`filter[${filter.field}][${filter.operator}]`, String(filter.value));
   }
@@ -196,10 +202,6 @@ function buildUrl(config, state) {
     if (state.pagination.type === "paginate") {
       if (state.pagination.page !== void 0) {
         params.append("page", String(state.pagination.page));
-      }
-    } else if (state.pagination.type === "cursor") {
-      if (state.pagination.cursor !== void 0 && state.pagination.cursor !== null) {
-        params.append("cursor", state.pagination.cursor);
       }
     }
   }
