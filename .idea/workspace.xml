@@ -6,15 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="8bd90e2c-de08-4822-bf8f-25102b03a3ab" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dist/index.d.mts" beforeDir="false" afterPath="$PROJECT_DIR$/dist/index.d.mts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dist/index.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/dist/index.d.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dist/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/dist/index.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dist/index.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/dist/index.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/examples/usage.ts" beforeDir="false" afterPath="$PROJECT_DIR$/examples/usage.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/builder.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/builder.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/client.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/client.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/types.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -70,7 +61,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\PhpStorm 2025.3.1.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external",
+    "ts.external.directory.path": "\\\\wsl.localhost\\Ubuntu-22.04\\home\\jeff\\projects\\behind-solutions-ti\\laravel-query-gate-sdk\\node_modules\\typescript\\lib",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -91,7 +82,7 @@
       <updated>1768761842854</updated>
       <workItem from="1768761844039" duration="212000" />
       <workItem from="1768762079014" duration="12000" />
-      <workItem from="1768762107352" duration="3233000" />
+      <workItem from="1768762107352" duration="3775000" />
     </task>
     <servers />
   </component>
