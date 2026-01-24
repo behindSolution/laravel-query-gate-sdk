@@ -30,20 +30,16 @@ export function buildUrl(config: QueryGateConfig, state: RequestState): string {
 
   const params = new URLSearchParams()
 
-  // Check if this is a cursor navigation (cursor already contains filters/sorts in base64)
-  const isCursorNavigation =
-    state.pagination?.type === 'cursor' &&
-    state.pagination.cursor !== undefined &&
-    state.pagination.cursor !== null
-
-  // When navigating with cursor, only send the cursor (it already has all query info)
-  if (isCursorNavigation) {
-    params.append('cursor', state.pagination!.cursor!)
+  // Cursor pagination: only send cursor param (filters/sorts are handled by backend)
+  if (state.pagination?.type === 'cursor') {
+    if (state.pagination.cursor !== undefined && state.pagination.cursor !== null) {
+      params.append('cursor', state.pagination.cursor)
+    }
     const queryString = params.toString()
-    return `${baseUrl}${path}?${queryString}`
+    return queryString ? `${baseUrl}${path}?${queryString}` : `${baseUrl}${path}`
   }
 
-  // Add filters (only for first page or paginate)
+  // Add filters (only for paginate or no pagination)
   for (const filter of state.filters) {
     params.append(`filter[${filter.field}][${filter.operator}]`, String(filter.value))
   }
@@ -54,14 +50,9 @@ export function buildUrl(config: QueryGateConfig, state: RequestState): string {
     params.append('sort', sortValue)
   }
 
-  // Add pagination based on type
-  if (state.pagination) {
-    if (state.pagination.type === 'paginate') {
-      if (state.pagination.page !== undefined) {
-        params.append('page', String(state.pagination.page))
-      }
-    }
-    // For cursor type without cursor value (first page), no pagination param needed
+  // Add pagination for paginate type
+  if (state.pagination?.type === 'paginate' && state.pagination.page !== undefined) {
+    params.append('page', String(state.pagination.page))
   }
 
   const queryString = params.toString()

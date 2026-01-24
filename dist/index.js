@@ -241,11 +241,12 @@ function buildUrl(config, state) {
     path += `/${state.action}`;
   }
   const params = new URLSearchParams();
-  const isCursorNavigation = state.pagination?.type === "cursor" && state.pagination.cursor !== void 0 && state.pagination.cursor !== null;
-  if (isCursorNavigation) {
-    params.append("cursor", state.pagination.cursor);
+  if (state.pagination?.type === "cursor") {
+    if (state.pagination.cursor !== void 0 && state.pagination.cursor !== null) {
+      params.append("cursor", state.pagination.cursor);
+    }
     const queryString2 = params.toString();
-    return `${baseUrl}${path}?${queryString2}`;
+    return queryString2 ? `${baseUrl}${path}?${queryString2}` : `${baseUrl}${path}`;
   }
   for (const filter of state.filters) {
     params.append(`filter[${filter.field}][${filter.operator}]`, String(filter.value));
@@ -254,12 +255,8 @@ function buildUrl(config, state) {
     const sortValue = state.sorts.map((s) => `${s.field}:${s.direction}`).join(",");
     params.append("sort", sortValue);
   }
-  if (state.pagination) {
-    if (state.pagination.type === "paginate") {
-      if (state.pagination.page !== void 0) {
-        params.append("page", String(state.pagination.page));
-      }
-    }
+  if (state.pagination?.type === "paginate" && state.pagination.page !== void 0) {
+    params.append("page", String(state.pagination.page));
   }
   const queryString = params.toString();
   return queryString ? `${baseUrl}${path}?${queryString}` : `${baseUrl}${path}`;
